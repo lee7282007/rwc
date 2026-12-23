@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RWC Console</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f172a;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+header{background:#1e293b;border-bottom:1px solid #334155;padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.user-info{display:flex;align-items:center;gap:12px;font-size:13px;color:#94a3b8}
+main{max-width:960px;margin:36px auto;padding:0 24px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:24px;margin-bottom:24px}
+.card-title{font-size:15px;font-weight:600;margin-bottom:16px;color:#f1f5f9}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:500;color:#64748b;text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:1px solid #334155}
+td{padding:12px;border-bottom:1px solid #0f172a;font-size:13px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#263347}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.online{background:#22c55e}.offline{background:#475569}
+.badge{font-size:11px;background:#0f172a;border:1px solid #334155;border-radius:4px;padding:2px 7px;color:#94a3b8}
+input[type=text],input[type=tel],input[type=number]{width:100%;background:#0f172a;border:1px solid #334155;border-radius:7px;padding:10px 12px;color:#e2e8f0;font-size:14px;outline:none;transition:border .15s}
+input:focus{border-color:#3b82f6}
+.btn{padding:9px 18px;border-radius:7px;border:none;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .1s}
+.btn:hover{opacity:.85}.btn:disabled{opacity:.5;cursor:default}
+.btn-primary{background:#3b82f6;color:#fff}
+.btn-secondary{background:#334155;color:#e2e8f0}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-icon{background:none;border:none;cursor:pointer;color:#475569;padding:4px 7px;border-radius:4px;font-size:15px;line-height:1}
+.btn-icon:hover{background:#334155;color:#cbd5e1}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:12px;color:#64748b;margin-bottom:5px}
+.form-row{display:flex;gap:8px}
+.form-row input{flex:1}
+.error{color:#f87171;font-size:12px;margin-top:6px;min-height:18px}
+.acct-row{display:flex;gap:10px;align-items:flex-end;max-width:420px}
+.acct-row .form-group{flex:1;margin:0}
+.dialog-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;justify-content:center;align-items:center}
+.dialog-overlay.open{display:flex}
+.dialog{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:28px;width:360px}
+.dialog h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.dialog p{color:#94a3b8;font-size:13px;margin-bottom:22px;line-height:1.5}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end}
+#login-wrap{display:flex;justify-content:center;align-items:center;min-height:100vh}
+.login-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:40px;width:360px}
+.login-logo{text-align:center;margin-bottom:30px}
+.login-logo .icon{font-size:44px;margin-bottom:8px}
+.login-logo .name{font-size:22px;font-weight:700}
+.login-logo .sub{font-size:13px;color:#64748b;margin-top:3px}
+.name-display{cursor:default}
+.name-edit{display:none;width:140px!important;padding:4px 8px!important;font-size:13px!important}
+</style>
+</head>
+<body>
+
+<div id="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">📦</div>
+      <div class="name">RWC</div>
+      <div class="sub">控制台</div>
+    </div>
+    <div class="form-group">
+      <label>手机号</label>
+      <input type="tel" id="lp" placeholder="13800138000" onkeydown="if(event.key==='Enter')login()">
+    </div>
+    <div class="form-group">
+      <label>验证码</label>
+      <div class="form-row">
+        <input type="number" id="lc" placeholder="6位验证码" onkeydown="if(event.key==='Enter')login()">
+        <button class="btn btn-secondary" id="sc-btn" style="white-space:nowrap;min-width:88px" onclick="sendCode()">获取验证码</button>
+      </div>
+    </div>
+    <div id="lerr" class="error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="login()">登录</button>
+  </div>
+</div>
+
+<div id="console-wrap" style="display:none">
+  <header>
+    <div class="logo">📦 RWC Console</div>
+    <div class="user-info">
+      <span id="hdr-user"></span>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">退出</button>
+    </div>
+  </header>
+  <main>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="card-title" style="margin:0">Machines</div>
+        <span id="refresh-ts" style="font-size:11px;color:#475569"></span>
+      </div>
+      <table>
+        <thead><tr><th>名称</th><th>平台</th><th>状态</th><th>最后在线</th><th></th></tr></thead>
+        <tbody id="nodes-tbody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Account</div>
+      <div class="acct-row">
+        <div class="form-group">
+          <label>昵称</label>
+          <input type="text" id="nick" placeholder="可选">
+        </div>
+        <button class="btn btn-primary" onclick="saveNick()">保存</button>
+      </div>
+      <div id="acct-err" class="error"></div>
+    </div>
+  </main>
+</div>
+
+<div class="dialog-overlay" id="mem-dlg">
+  <div class="dialog">
+    <h3 id="mem-title">共享节点</h3>
+    <p style="color:#64748b;font-size:13px;margin-top:-4px">
+      被添加的用户可以用自己的账号把照片备份到这台节点,他们只看得到自己的照片。对方还没注册也可以先填,注册后自动生效。
+    </p>
+    <div id="mem-list" style="margin:14px 0"></div>
+    <div style="display:flex;gap:8px">
+      <input id="mem-phone" type="tel" placeholder="用户的手机号" style="flex:1"
+        onkeydown="if(event.key==='Enter')addMember()">
+      <button class="btn btn-primary" onclick="addMember()">添加</button>
+    </div>
+    <div id="mem-err" class="error"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-secondary" onclick="closeMembers()">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="dialog-overlay" id="del-dlg">
+  <div class="dialog">
+    <h3>删除节点</h3>
+    <p id="del-msg"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-secondary" onclick="closeDlg()">取消</button>
+      <button class="btn btn-danger" onclick="confirmDel()">删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const A='/console/api';
+let me=null,delId=null,countdown=0,timer=null,memNodeId=null;
+
+async function init(){
+  try{
+    const r=await fetch(A+'/me');
+    if(r.ok){me=await r.json();showConsole();}else{showLogin();}
+  }catch{showLogin();}
+}
+
+function showLogin(){
+  document.getElementById('login-wrap').style.display='flex';
+  document.getElementById('console-wrap').style.display='none';
+}
+
+function showConsole(){
+  document.getElementById('login-wrap').style.display='none';
+  document.getElementById('console-wrap').style.display='block';
+  document.getElementById('hdr-user').textContent=me.nickname||me.phone||me.email||'';
+  document.getElementById('nick').value=me.nickname||'';
+  loadNodes();
+}
+
+async function sendCode(){
+  const phone=document.getElementById('lp').value.trim();
+  if(!phone){setLE('请输入手机号');return;}
+  setLE('');
+  try{
+    const r=await fetch(A+'/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone})});
+    if(!r.ok){const d=await r.json();setLE(d.error||'发送失败');return;}
+    startCD();
+  }catch{setLE('网络错误');}
+}
+
+function startCD(){
+  countdown=60;
+  const btn=document.getElementById('sc-btn');
+  btn.disabled=true;
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    countdown--;
+    btn.textContent=countdown>0?countdown+'s':'获取验证码';
+    if(countdown<=0){clearInterval(timer);btn.disabled=false;}
+  },1000);
+}
+
+async function login(){
+  const phone=document.getElementById('lp').value.trim();
+  const code=document.getElementById('lc').value.trim();
+  if(!phone||!code){setLE('请填写手机号和验证码');return;}
+  setLE('');
+  try{
+    const r=await fetch(A+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,code})});
+    if(!r.ok){const d=await r.json();setLE(d.error||'登录失败');return;}
+    me=await r.json();showConsole();
+  }catch{setLE('网络错误');}
+}
+
+async function logout(){
+  await fetch(A+'/logout',{method:'POST'});
+  me=null;showLogin();
+}
+
+function setLE(m){document.getElementById('lerr').textContent=m;}
+
+async function loadNodes(){
+  const r=await fetch(A+'/nodes');
+  if(!r.ok)return;
+  const nodes=await r.json();
+  renderNodes(nodes);
+  const ts=document.getElementById('refresh-ts');
+  if(ts){const d=new Date();ts.textContent='更新于 '+d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')+':'+d.getSeconds().toString().padStart(2,'0');}
+}
+
+function renderNodes(nodes){
+  const tb=document.getElementById('nodes-tbody');
+  if(!nodes||!nodes.length){
+    tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#475569;padding:28px">暂无节点</td></tr>';
+    return;
+  }
+  tb.innerHTML=nodes.map(n=>{
+    const on=isOnline(n.last_seen);
+    return `<tr data-id="${x(n.node_id)}">
+      <td>
+        <span class="name-display" id="nd-${x(n.node_id)}">${x(n.node_name)}</span>
+        <input class="name-edit" id="ne-${x(n.node_id)}" type="text" value="${x(n.node_name)}"
+          onblur="cancelRename('${x(n.node_id)}')"
+          onkeydown="rnKey(event,'${x(n.node_id)}')">
+      </td>
+      <td><span class="badge">${x(n.platform||'-')}</span></td>
+      <td><span class="dot ${on?'online':'offline'}"></span>${on?'在线':'离线'}</td>
+      <td style="color:#64748b;font-size:12px">${relTime(n.last_seen)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn-icon" title="添加用户" onclick="openMembers('${x(n.node_id)}','${x(n.node_name)}')">👥</button>
+        <button class="btn-icon" title="重命名" onclick="startRename('${x(n.node_id)}')">✏️</button>
+        <button class="btn-icon" title="删除" onclick="openDlg('${x(n.node_id)}','${x(n.node_name)}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function isOnline(t){return t&&(Date.now()-new Date(t).getTime())<300000;}
+
+function relTime(t){
+  if(!t)return '从未';
+  const s=Math.floor((Date.now()-new Date(t).getTime())/1000);
+  if(s<60)return '刚刚';
+  if(s<3600)return Math.floor(s/60)+'分钟前';
+  if(s<86400)return Math.floor(s/3600)+'小时前';
+  return Math.floor(s/86400)+'天前';
+}
+
+function x(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+function startRename(id){
+  document.getElementById('nd-'+id).style.display='none';
+  const inp=document.getElementById('ne-'+id);
+  inp.style.display='inline-block';
+  inp.focus();inp.select();
+}
+
+function cancelRename(id){
+  document.getElementById('nd-'+id).style.display='';
+  document.getElementById('ne-'+id).style.display='none';
+}
+
+async function rnKey(e,id){
+  if(e.key==='Escape'){cancelRename(id);return;}
+  if(e.key!=='Enter')return;
+  const inp=document.getElementById('ne-'+id);
+  const name=inp.value.trim();
+  if(!name){cancelRename(id);return;}
+  try{
+    const r=await fetch(A+'/nodes/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({node_name:name})});
+    if(r.ok)document.getElementById('nd-'+id).textContent=name;
+  }finally{cancelRename(id);}
+}
+
+// ── Node sharing ──
+//
+// Membership is what lets a family member's phone register with the node and
+// back up to it. Without an entry here their account is refused.
+
+async function openMembers(id,name){
+  memNodeId=id;
+  document.getElementById('mem-title').textContent='共享「'+name+'」';
+  document.getElementById('mem-phone').value='';
+  setMemErr('');
+  document.getElementById('mem-dlg').classList.add('open');
+  await loadMembers();
+}
+
+function closeMembers(){
+  memNodeId=null;
+  document.getElementById('mem-dlg').classList.remove('open');
+}
+
+function setMemErr(m){document.getElementById('mem-err').textContent=m;}
+
+async function loadMembers(){
+  const box=document.getElementById('mem-list');
+  box.innerHTML='<span style="color:#64748b;font-size:13px">加载中…</span>';
+  const r=await fetch(A+'/nodes/'+encodeURIComponent(memNodeId)+'/members');
+  if(!r.ok){box.innerHTML='<span style="color:#64748b;font-size:13px">读取成员失败</span>';return;}
+  const data=await r.json();
+  const members=(data&&data.members)||[];
+  const invites=(data&&data.invites)||[];
+  if(!members.length&&!invites.length){
+    box.innerHTML='<span style="color:#64748b;font-size:13px">还没有共享给任何人</span>';return;
+  }
+  const rows=members.map(m=>{
+    const owner=m.role==='owner';
+    const who=x(m.nickname||m.phone||m.user_id);
+    // The owner has no remove button: taking them out would leave the node
+    // with nobody who can administer it.
+    // Only add the phone underneath when the first line shows a nickname —
+    // otherwise it is the same number printed twice.
+    const sub=(m.nickname&&m.phone)?'<br><span style="color:#94a3b8;font-size:12px">'+x(m.phone)+'</span>':'';
+    return '<div style="display:flex;align-items:center;justify-content:space-between;'+
+      'padding:8px 0;border-bottom:1px solid #f1f5f9">'+
+      '<span>'+who+(owner?' <span class="badge">拥有者</span>':'')+sub+'</span>'+
+      (owner?'':'<button class="btn-icon" title="移除" onclick="removeMember(\''+x(m.user_id)+'\')">✕</button>')+
+      '</div>';
+  });
+  // Invited but not yet registered. Shown so the owner can see the request is
+  // recorded and waiting, rather than wondering whether it took.
+  const waiting=invites.map(inv=>
+    '<div style="display:flex;align-items:center;justify-content:space-between;'+
+    'padding:8px 0;border-bottom:1px solid #f1f5f9">'+
+    '<span>'+x(inv.phone)+' <span class="badge">待加入</span>'+
+    '<br><span style="color:#94a3b8;font-size:12px">对方注册后自动生效</span></span>'+
+    '<button class="btn-icon" title="取消邀请" onclick="cancelInvite(\''+x(inv.raw_phone)+'\')">✕</button>'+
+    '</div>');
+  box.innerHTML=rows.concat(waiting).join('');
+}
+
+async function cancelInvite(phone){
+  const r=await fetch(A+'/nodes/'+encodeURIComponent(memNodeId)+'/invites/'+encodeURIComponent(phone),
+    {method:'DELETE'});
+  if(!r.ok){
+    const e=await r.json().catch(()=>({}));
+    setMemErr(e.error||'取消失败');
+    return;
+  }
+  await loadMembers();
+}
+
+async function addMember(){
+  const phone=document.getElementById('mem-phone').value.trim();
+  if(!phone){setMemErr('请输入手机号');return;}
+  setMemErr('');
+  const r=await fetch(A+'/nodes/'+encodeURIComponent(memNodeId)+'/members',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({phone:phone})
+  });
+  if(!r.ok){
+    const e=await r.json().catch(()=>({}));
+    setMemErr(e.error||'添加失败');
+    return;
+  }
+  const data=await r.json().catch(()=>({}));
+  document.getElementById('mem-phone').value='';
+  if(data&&data.pending){
+    setMemErr('该手机号还没注册,已记下邀请 —— 对方注册后会自动获得权限。');
+  }
+  await loadMembers();
+}
+
+async function removeMember(userId){
+  const r=await fetch(A+'/nodes/'+encodeURIComponent(memNodeId)+'/members/'+encodeURIComponent(userId),
+    {method:'DELETE'});
+  if(!r.ok){
+    const e=await r.json().catch(()=>({}));
+    setMemErr(e.error||'移除失败');
+    return;
+  }
+  await loadMembers();
+}
+
+function openDlg(id,name){
+  delId=id;
+  document.getElementById('del-msg').textContent='确定要删除节点 "'+name+'" 吗？该节点将从网络中移除。';
+  document.getElementById('del-dlg').classList.add('open');
+}
+
+function closeDlg(){delId=null;document.getElementById('del-dlg').classList.remove('open');}
+
+async function confirmDel(){
+  if(!delId)return;
+  const id=delId;closeDlg();
+  try{
+    const r=await fetch(A+'/nodes/'+id,{method:'DELETE'});
+    if(r.ok){const row=document.querySelector('tr[data-id="'+x(id)+'"]');if(row)row.remove();}
+  }catch{}
+}
+
+async function saveNick(){
+  const nickname=document.getElementById('nick').value.trim();
+  document.getElementById('acct-err').textContent='';
+  try{
+    const r=await fetch(A+'/me',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname})});
+    if(!r.ok){const d=await r.json();document.getElementById('acct-err').textContent=d.error||'保存失败';return;}
+    me.nickname=nickname;
+    document.getElementById('hdr-user').textContent=nickname||me.phone||me.email||'';
+  }catch{document.getElementById('acct-err').textContent='网络错误';}
+}
+
+init();
+setInterval(()=>{if(me)loadNodes();},10000);
+</script>
+</body>
+</html>

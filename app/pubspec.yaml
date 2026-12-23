@@ -1,0 +1,47 @@
+name: rwc_app
+description: "RWC - 个人照片备份中枢"
+publish_to: 'none'
+version: 0.2.1+89
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  dio: ^5.7.0
+  webview_flutter: ^4.10.0
+  cached_network_image: ^3.4.1
+  shared_preferences: ^2.5.0
+  intl: ^0.20.0
+  photo_manager: ^3.6.0
+  crypto: ^3.0.6
+  file_picker: ^8.0.0
+  window_manager: ^0.4.0
+  xterm: ^4.0.0
+  path: ^1.9.0
+  uuid: ^4.5.1
+  http: ^1.3.0
+  flutter_foreground_task: ^8.12.0
+  record: ^7.1.0
+  just_audio: ^0.9.42
+  path_provider: ^2.1.4
+  video_player: ^2.11.1
+  flutter_webrtc: ^1.5.2
+  flutter_secure_storage: ^10.3.1
+  device_info_plus: ^12.4.0
+  device_calendar_plus: 0.9.0      # 0.x with breaking minors — pin exactly
+  flutter_contacts: ^2.5.0
+  camera: ^0.12.1
+  pasteboard: ^0.6.1
+  gpt_markdown: ^1.3.4
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

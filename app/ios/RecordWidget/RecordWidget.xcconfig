@@ -1,0 +1,3 @@
+// The widget carries the app's version and build number, which App Store
+// Connect requires to match; Flutter writes them into Generated.xcconfig.
+#include "../Flutter/Generated.xcconfig"

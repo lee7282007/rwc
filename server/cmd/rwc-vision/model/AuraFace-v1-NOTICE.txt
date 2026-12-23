@@ -1,0 +1,6 @@
+AuraFace-v1 face recognition model, by fal.ai.
+Licensed under the Apache License, Version 2.0 (see AuraFace-v1-LICENSE.txt).
+Source: https://huggingface.co/fal/AuraFace-v1, revision af6d057c9b0ec4071d4c49c80e3539258798b609,
+file glintr100.onnx (sha256 a7933ea5330113b01c9b60351d8f4c33003f145d8470ac5f0e52ee2effe25c60).
+Modified by RWC: converted to a Core ML ML Program with float16 weights (AuraFace-v1.mlmodelc). No retraining.
+Only glintr100.onnx is used; no other file of that repository is part of RWC.

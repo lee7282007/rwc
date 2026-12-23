@@ -1,0 +1,8 @@
+# Offline converter for AuraFace-v1 -> Core ML. Python 3.12, macOS arm64.
+# Top-level pins (coremltools 9.0 is tested up to torch 2.7.0).
+coremltools==9.0
+torch==2.7.0
+onnx==1.18.0
+onnx2torch==1.5.15
+onnxruntime==1.22.1
+numpy==2.2.6

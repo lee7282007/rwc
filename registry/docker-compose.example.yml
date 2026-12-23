@@ -1,0 +1,21 @@
+# Registry deployment template. Copy to docker-compose.yml and set the secrets
+# in the environment; never commit the filled-in file.
+# Back up registry-data/registry.db before a deploy that changes the schema.
+services:
+  registry:
+    build: .
+    image: rwc-registry:latest
+    container_name: rwc-registry
+    restart: unless-stopped
+    ports:
+      - "18080:18080"
+      - "3478:3478/udp"   # embedded STUN for P2P
+    volumes:
+      - ./registry-data:/data
+    environment:
+      DATA_DIR: /data
+      APP_KEY: ${APP_KEY:?set APP_KEY}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      TENCENT_SECRET_ID: ${TENCENT_SECRET_ID:-}
+      TENCENT_SECRET_KEY: ${TENCENT_SECRET_KEY:-}
+      REMOTE_BACKUP_PROXY_TARGET: ${REMOTE_BACKUP_PROXY_TARGET:-http://172.17.0.1:18082}

@@ -1,0 +1,48 @@
+# Local secrets and machine state
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local tool state
+.superpowers/
+.worktrees/
+
+# Root-level generated artifacts
+-.o
+*.o
+*.apk
+*.aab
+dist/
+postgres/
+
+# Built service binaries
+rwc-server
+rwc-server.exe
+registry/registry
+
+# Face model built by server/cmd/rwc-vision/model/build-auraface-coreml.sh (never committed)
+app/server_binaries/AuraFace-v1*
+app/server_binaries/*.mlpackage/
+app/server_binaries/*.onnx
+
+# Local data and leftovers that were committed by mistake on 2026-05-15 and
+# untracked on 2026-11-18. The files stay on disk.
+/docker-compose.yml
+/library/
+/RWC/
+server/rwc-data/
+server/bin/
+server/backfillgps
+server/fiximportdates
+app/server_binaries/rwc-server-mac
+app/server_binaries/*.prev*
+app/server_binaries/RustDesk.app/
+app/server_binaries/RWCDesk.app/
+app/server_binaries/RWCDesk/
+*.mobileprovision
+
+# Flutter/Xcode build output that lands outside app/build
+/build/
+app/macos/build/
+app/server_binaries/rwc-vision
